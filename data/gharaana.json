@@ -24,7 +24,7 @@
       "magicToken": "aarav-blr",
       "seniorModeDefault": false,
       "statusNote": "Reached home safe 🏠",
-      "lastSeenAt": "2026-12-24T19:14:49.609Z"
+      "lastSeenAt": "2026-12-24T19:51:11.021Z"
     },
     {
       "id": "priya",
@@ -131,6 +131,34 @@
     }
   ],
   "pulses": [
+    {
+      "id": "pulse-1798141871021",
+      "memberId": "aarav",
+      "zone": "photo",
+      "message": "Aarav tapped the Talking Photo Frame NFC tag 🖼️",
+      "createdAt": "2026-12-24T19:51:11.021Z"
+    },
+    {
+      "id": "pulse-1798141870945",
+      "memberId": "aarav",
+      "zone": "photo",
+      "message": "Aarav tapped the Talking Photo Frame NFC tag 🖼️",
+      "createdAt": "2026-12-24T19:51:10.945Z"
+    },
+    {
+      "id": "pulse-1798141861302",
+      "memberId": "aarav",
+      "zone": "door",
+      "message": "Aarav tapped the Front Door NFC tag · Reached home safe 🏠",
+      "createdAt": "2026-12-24T19:51:01.302Z"
+    },
+    {
+      "id": "pulse-1798141861279",
+      "memberId": "aarav",
+      "zone": "door",
+      "message": "Aarav tapped the Front Door NFC tag · Reached home safe 🏠",
+      "createdAt": "2026-12-24T19:51:01.279Z"
+    },
     {
       "id": "pulse-1",
       "memberId": "aarav",

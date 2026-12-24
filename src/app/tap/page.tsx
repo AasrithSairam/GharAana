@@ -3,19 +3,25 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Volume2, Home, Sparkles, ArrowRight } from "lucide-react";
 import type { GharAanaDB } from "@/lib/types";
 import { speakWithSarvam } from "@/lib/audio";
 import { VoiceRecorder } from "@/components/VoiceRecorder";
+import {
+  GharAanaSeal,
+  HornSpeakIcon,
+  HandArrow,
+  MonogramStamp,
+} from "@/components/VintageIcons";
 
 function TapContent() {
   const params = useSearchParams();
-  const zone = (params.get("zone") as "door" | "fridge" | "photo" | "tea") || "door";
+  const zone =
+    (params.get("zone") as "door" | "fridge" | "photo" | "tea") || "door";
   const memberParam = params.get("member") || "aarav-blr";
   const storyParam = params.get("story");
 
   const [db, setDb] = useState<GharAanaDB | null>(null);
-  const [statusMsg, setStatusMsg] = useState("Connecting to GharAana...");
+  const [statusMsg, setStatusMsg] = useState("Reading your family tag...");
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
@@ -30,7 +36,6 @@ function TapContent() {
           (m) => m.magicToken === memberParam || m.id === memberParam
         ) ?? data.members[0];
 
-      // Log NFC pulse
       const pulseZone = storyParam ? "photo" : zone;
       await fetch("/api/pulse", {
         method: "POST",
@@ -44,7 +49,7 @@ function TapContent() {
             (s) => s.nfcTagId === storyParam || s.id === storyParam
           ) ?? data.stories[0];
         if (story) {
-          setStatusMsg(`Talking Photo Frame: ${story.title}`);
+          setStatusMsg(story.title);
           const text =
             story.translations[member.preferredLang] || story.polishedStory;
           setSpeaking(true);
@@ -57,8 +62,8 @@ function TapContent() {
 
       setStatusMsg(
         zone === "door"
-          ? `Welcome home, ${member.name}! Family notified 🏠`
-          : `Namaste ${member.name}! Playing today's family updates...`
+          ? `Welcome home, ${member.name}. Everyone knows you arrived safely.`
+          : `Namaste ${member.name}. Reading today's family notes aloud.`
       );
 
       const latestUpdates = data.checkins
@@ -83,8 +88,8 @@ function TapContent() {
 
   if (!db) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-[#8C7A6B]">
-        Reading NFC Tag...
+      <div className="min-h-screen flex items-center justify-center font-display text-lg text-[var(--ink-muted)]">
+        Opening GharAana...
       </div>
     );
   }
@@ -95,28 +100,39 @@ function TapContent() {
     ) ?? db.members[0];
 
   const matchedStory = storyParam
-    ? db.stories.find((s) => s.nfcTagId === storyParam || s.id === storyParam) ??
-      db.stories[0]
+    ? db.stories.find(
+        (s) => s.nfcTagId === storyParam || s.id === storyParam
+      ) ?? db.stories[0]
     : null;
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-10 space-y-6">
-      <div className="bg-white rounded-3xl p-7 border-2 border-[#F3DFC8] shadow-md text-center space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF3E6] text-[#B34728] text-xs font-bold uppercase tracking-wider">
-          <Sparkles className="w-3.5 h-3.5" /> GharAana NFC Tap
+    <div className="max-w-lg mx-auto px-5 py-12 space-y-6">
+      <div className="ticket-stub p-7 space-y-6">
+        <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4">
+          <div className="flex items-center gap-3">
+            <GharAanaSeal className="w-8 h-8 text-[var(--accent)]" />
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--brass)]">
+                Doorway & Frame Note
+              </p>
+              <p className="font-display font-bold text-lg text-[var(--ink)]">
+                GharAana
+              </p>
+            </div>
+          </div>
+          <MonogramStamp name={member.name} active size="md" />
         </div>
 
-        <div className="text-5xl">{member.avatarEmoji}</div>
-        <h1 className="font-display text-2xl font-bold text-[#2B2118]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink)] leading-snug">
           {statusMsg}
         </h1>
 
         {matchedStory && (
-          <div className="bg-[#FAF5EF] p-4 rounded-2xl border border-[#EFE0D0] text-left space-y-1">
-            <p className="text-xs font-bold text-[#B34728]">
+          <div className="bg-[var(--paper)] p-4 border-l-4 border-[var(--brass)] space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)] tabular-nums">
               {matchedStory.yearLabel}
             </p>
-            <p className="text-sm text-[#2B2118] leading-relaxed">
+            <p className="text-base text-[var(--ink)] leading-relaxed">
               {matchedStory.translations[member.preferredLang] ||
                 matchedStory.polishedStory}
             </p>
@@ -141,33 +157,34 @@ function TapContent() {
               setSpeaking(false)
             );
           }}
-          className="w-full py-4 rounded-2xl bg-[#2B2118] text-white font-bold text-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+          className="paper-press w-full min-h-[54px] py-3.5 px-5 bg-[var(--ink)] text-[var(--paper-card)] border border-[var(--ink)] font-display font-bold text-lg inline-flex items-center justify-center gap-3 cursor-pointer"
         >
-          <Volume2 className={`w-5 h-5 ${speaking ? "animate-bounce" : ""}`} />
-          <span>{speaking ? "Speaking..." : "Replay Voice Briefing"}</span>
+          <HornSpeakIcon className="w-5 h-5" />
+          <span>{speaking ? "Speaking now..." : "Listen Again"}</span>
         </button>
 
         <VoiceRecorder
           large
-          label="Send Quick Voice Reply"
+          label="Send a Quick Voice Reply"
           onRecorded={async (blob) => {
             const form = new FormData();
             form.append("audio", blob, "nfc-reply.webm");
             form.append("memberId", member.id);
             form.append("languageCode", member.preferredLang);
             await fetch("/api/sarvam/checkin", { method: "POST", body: form });
-            setStatusMsg("✓ Voice reply sent to family!");
+            setStatusMsg("Sent your voice note to everyone at home.");
           }}
         />
 
-        <Link
-          href={`/?member=${member.magicToken}`}
-          className="inline-flex items-center justify-center gap-2 text-sm font-bold text-[#D95D39] hover:underline pt-2"
-        >
-          <Home className="w-4 h-4" />
-          <span>Open Full GharAana Hub</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
+        <div className="pt-2 border-t border-dashed border-[var(--rule)] text-center">
+          <Link
+            href={`/?member=${member.magicToken}`}
+            className="inline-flex items-center gap-2 text-sm font-bold text-[var(--accent)] hover:underline"
+          >
+            <span>Open Full Family Ledger</span>
+            <HandArrow className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -177,8 +194,8 @@ export default function TapPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-[#8C7A6B]">
-          Loading NFC experience...
+        <div className="min-h-screen flex items-center justify-center font-display text-lg text-[var(--ink-muted)]">
+          Opening GharAana...
         </div>
       }
     >

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Mic, Square, Loader2 } from "lucide-react";
+import { MicStrokeIcon, StopStrokeIcon } from "./VintageIcons";
 
 interface VoiceRecorderProps {
   label: string;
@@ -14,8 +14,8 @@ interface VoiceRecorderProps {
 
 export function VoiceRecorder({
   label,
-  listeningLabel = "Listening... speak now",
-  stopLabel = "Stop & Send",
+  listeningLabel = "Listening... speak whenever you are ready",
+  stopLabel = "Finish & Send",
   large = false,
   disabled = false,
   onRecorded,
@@ -44,7 +44,9 @@ export function VoiceRecorder({
         try {
           await onRecorded(blob);
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Failed to send voice");
+          setError(
+            err instanceof Error ? err.message : "Could not send your voice note."
+          );
         } finally {
           setProcessing(false);
         }
@@ -54,7 +56,7 @@ export function VoiceRecorder({
       recorder.start();
       setRecording(true);
     } catch {
-      setError("Microphone access denied. You can also type below.");
+      setError("Microphone is blocked — you can type your note below instead.");
     }
   }
 
@@ -67,36 +69,39 @@ export function VoiceRecorder({
 
   if (large) {
     return (
-      <div className="flex flex-col items-center gap-3 w-full">
+      <div className="flex flex-col items-stretch gap-3 w-full">
         <button
           type="button"
           disabled={disabled || processing}
           onClick={recording ? stop : start}
-          className={`w-full py-6 px-6 rounded-3xl font-bold text-2xl shadow-lg transition-all flex items-center justify-center gap-4 cursor-pointer ${
+          className={`paper-press w-full min-h-[68px] py-5 px-6 border-2 font-display font-bold text-2xl flex items-center justify-center gap-4 cursor-pointer ${
             recording
-              ? "bg-red-600 hover:bg-red-700 text-white animate-pulse"
-              : "bg-[#D95D39] hover:bg-[#C14926] text-white"
+              ? "bg-[var(--ink)] text-[var(--paper-card)] border-[var(--ink)]"
+              : "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--paper-card)] border-[var(--ink)]"
           } disabled:opacity-60`}
+          style={{ borderRadius: "3px" }}
         >
-          {processing ? (
-            <Loader2 className="w-8 h-8 animate-spin" />
-          ) : recording ? (
-            <Square className="w-8 h-8 fill-current" />
+          {recording ? (
+            <StopStrokeIcon className="w-7 h-7" />
           ) : (
-            <Mic className="w-8 h-8" />
+            <MicStrokeIcon className="w-7 h-7" />
           )}
           <span>
             {processing
-              ? "Saaras v4 Processing..."
+              ? "Writing down your words..."
               : recording
                 ? stopLabel
                 : label}
           </span>
         </button>
         {recording && (
-          <p className="text-lg font-medium text-[#D95D39]">{listeningLabel}</p>
+          <p className="text-lg font-semibold text-[var(--accent)] text-center">
+            {listeningLabel}
+          </p>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <p className="text-base text-[var(--accent)] text-center">{error}</p>
+        )}
       </div>
     );
   }
@@ -107,24 +112,27 @@ export function VoiceRecorder({
         type="button"
         disabled={disabled || processing}
         onClick={recording ? stop : start}
-        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer ${
+        className={`paper-press inline-flex items-center gap-2.5 px-4 py-2.5 border-[1.5px] font-semibold text-sm cursor-pointer ${
           recording
-            ? "bg-red-600 hover:bg-red-700 text-white animate-pulse"
-            : "bg-[#D95D39] hover:bg-[#C14926] text-white shadow-sm"
+            ? "bg-[var(--ink)] text-[var(--paper-card)] border-[var(--ink)]"
+            : "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--paper-card)] border-[var(--ink)]"
         } disabled:opacity-60`}
+        style={{ borderRadius: "2px" }}
       >
-        {processing ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
-        ) : recording ? (
-          <Square className="w-4 h-4 fill-current" />
+        {recording ? (
+          <StopStrokeIcon className="w-4 h-4" />
         ) : (
-          <Mic className="w-4 h-4" />
+          <MicStrokeIcon className="w-4 h-4" />
         )}
         <span>
-          {processing ? "Transcribing..." : recording ? stopLabel : label}
+          {processing
+            ? "Listening..."
+            : recording
+              ? stopLabel
+              : label}
         </span>
       </button>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-[var(--accent)]">{error}</p>}
     </div>
   );
 }

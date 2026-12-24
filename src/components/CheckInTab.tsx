@@ -1,17 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { Volume2, Send, Sparkles, Languages } from "lucide-react";
 import type { FamilyMember, GharAanaDB } from "@/lib/types";
 import { getLangMeta } from "@/lib/languages";
 import { speakWithSarvam } from "@/lib/audio";
 import { VoiceRecorder } from "./VoiceRecorder";
+import {
+  HornSpeakIcon,
+  HandUnderline,
+  MonogramStamp,
+} from "./VintageIcons";
 
 interface CheckInTabProps {
   db: GharAanaDB;
   activeMember: FamilyMember;
   onRefresh: () => Promise<void>;
 }
+
+const STAMP_REACTIONS = [
+  { key: "blessing", label: "Blessing" },
+  { key: "warmth", label: "Warmth" },
+  { key: "smile", label: "Smiled" },
+];
 
 export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
   const [textInput, setTextInput] = useState("");
@@ -54,13 +64,13 @@ export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
     }
   }
 
-  async function sendReaction(checkinId: string, emoji: string) {
+  async function sendReaction(checkinId: string, label: string) {
     await fetch("/api/sarvam/checkin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         memberId: activeMember.id,
-        reaction: { checkinId, emoji },
+        reaction: { checkinId, emoji: label },
       }),
     });
     await onRefresh();
@@ -69,25 +79,29 @@ export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
   const activeLangMeta = getLangMeta(activeMember.preferredLang);
 
   return (
-    <div className="space-y-6">
-      {/* Daily Prompt Card */}
-      <div className="bg-gradient-to-br from-[#FFF3E6] to-[#FDE4CE] rounded-3xl p-6 border border-[#F3CFA9] shadow-sm">
-        <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B34728] bg-white/80 px-3 py-1 rounded-full">
-            <Sparkles className="w-3.5 h-3.5" /> Today&apos;s Aaj Ka Haal
-          </span>
-          <span className="text-xs text-[#7D583E] font-medium">
-            Powered by saaras:v4 · mayura:v1 · bulbul:v4-flash
+    <div className="space-y-8">
+      {/* Daily Prompt — Matchbox Postcard Treatment */}
+      <section className="bg-[var(--paper-card)] border-2 border-[var(--ink)] p-6 sm:p-7 relative">
+        <div className="flex items-baseline justify-between gap-3 border-b border-[var(--rule)] pb-3 mb-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+              Aaj Ka Haal · Daily Postcard
+            </p>
+            <HandUnderline className="w-28 h-2.5 text-[var(--brass)] mt-0.5" />
+          </div>
+          <span className="text-xs text-[var(--ink-faint)] tabular-nums">
+            Speaking as {activeMember.name} ({activeLangMeta.nativeName})
           </span>
         </div>
-        <h2 className="font-display text-2xl font-bold text-[#2B2118] mb-4">
+
+        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink)] leading-tight max-w-[34ch] mb-5">
           {db.dailyPrompt}
         </h2>
 
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <VoiceRecorder
             label={`Speak in ${activeLangMeta.name}`}
-            stopLabel="Stop & Translate"
+            stopLabel="Finish & Send"
             onRecorded={handleVoice}
           />
           <form onSubmit={handleTextSubmit} className="flex-1 flex gap-2">
@@ -95,47 +109,45 @@ export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
               type="text"
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
-              placeholder={`Or type a quick update in ${activeLangMeta.name}...`}
-              className="flex-1 px-4 py-2.5 rounded-xl bg-white/90 border border-[#E7C9AA] text-sm focus:outline-none focus:ring-2 focus:ring-[#D95D39]"
+              placeholder={`Write a quick line in ${activeLangMeta.name}...`}
+              className="flex-1 px-3.5 py-2.5 bg-[var(--paper)] border-[1.5px] border-[var(--ink)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--accent)]"
+              style={{ borderRadius: "2px" }}
             />
             <button
               type="submit"
               disabled={submitting || !textInput.trim()}
-              className="px-4 py-2.5 rounded-xl bg-[#2B2118] hover:bg-[#3F3124] text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              className="paper-press px-4 py-2.5 bg-[var(--ink)] text-[var(--paper-card)] border-[1.5px] border-[var(--ink)] text-sm font-bold disabled:opacity-45 cursor-pointer"
+              style={{ borderRadius: "2px" }}
             >
-              <Send className="w-4 h-4" />
-              <span>Send</span>
+              Send
             </button>
           </form>
         </div>
-      </div>
+      </section>
 
-      {/* Family Check-In Feed */}
-      <div className="space-y-4">
-        {db.checkins.map((chk) => {
+      {/* Asymmetric Feed of Ruled-Paper Family Notes */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {db.checkins.map((chk, idx) => {
           const author = db.members.find((m) => m.id === chk.memberId);
           const translated =
             chk.translations[activeMember.preferredLang] || chk.originalText;
           const isDifferentLang = chk.detectedLang !== activeMember.preferredLang;
+          const spanClass = idx % 2 === 0 ? "lg:col-span-7" : "lg:col-span-5";
 
           return (
-            <div
+            <article
               key={chk.id}
-              className="bg-white rounded-2xl p-5 border border-[#EFE0D0] shadow-sm space-y-3"
+              className={`${spanClass} bg-[var(--paper-card)] border border-[var(--ink)] border-l-4 border-l-[var(--accent)] p-5 space-y-4`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--rule)] pb-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{author?.avatarEmoji ?? "👤"}</span>
+                  <MonogramStamp name={author?.name ?? "FM"} size="md" />
                   <div>
-                    <p className="font-bold text-[#2B2118]">
-                      {author?.name ?? "Family"}{" "}
-                      <span className="text-xs font-normal text-[#8C7A6B]">
-                        · {author?.relation}
-                      </span>
+                    <p className="font-display font-bold text-base text-[var(--ink)]">
+                      {author?.name ?? "Family"}
                     </p>
-                    <p className="text-xs text-[#8C7A6B] flex items-center gap-1">
-                      <Languages className="w-3 h-3" />
-                      Spoke in {getLangMeta(chk.detectedLang).name} ·{" "}
+                    <p className="text-xs text-[var(--ink-muted)] tabular-nums">
+                      {author?.relation} · {getLangMeta(chk.detectedLang).name} ·{" "}
                       {new Date(chk.createdAt).toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -154,49 +166,50 @@ export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
                       () => setSpeakingId(null)
                     );
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[#FFF3E6] hover:bg-[#FDE2C8] text-[#B34728] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="paper-press px-3 py-1.5 bg-[var(--brass-wash)] hover:bg-[var(--paper-deep)] border border-[var(--ink)] text-[var(--ink)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
-                  <Volume2
-                    className={`w-4 h-4 ${speakingId === chk.id ? "animate-pulse" : ""}`}
-                  />
+                  <HornSpeakIcon className="w-3.5 h-3.5" />
                   <span>
                     {speakingId === chk.id
                       ? "Playing..."
-                      : `Hear in ${activeLangMeta.name}`}
+                      : `Hear (${activeLangMeta.name})`}
                   </span>
                 </button>
               </div>
 
-              <p className="text-base leading-relaxed text-[#2B2118]">
+              <p className="ruled-paper text-base text-[var(--ink)] max-w-[65ch] pb-1">
                 {translated}
               </p>
 
               {isDifferentLang && (
-                <p className="text-xs text-[#7D6B5D] bg-[#FAF5EF] px-3 py-2 rounded-xl border border-[#F2E6D8]">
-                  <span className="font-semibold">Original ({chk.detectedLang}):</span>{" "}
+                <p className="text-xs text-[var(--ink-muted)] bg-[var(--paper)] px-3 py-2 border-l-2 border-[var(--brass)]">
+                  <span className="font-bold uppercase tracking-wider text-[10px] mr-1.5">
+                    Original ({getLangMeta(chk.detectedLang).nativeName}):
+                  </span>
                   {chk.originalText}
                 </p>
               )}
 
-              {/* Reactions */}
-              <div className="flex items-center gap-2 pt-1">
-                {["❤️", "🙏🏽", "🥰", "😂"].map((emoji) => {
+              {/* Ink-Stamp Reactions */}
+              <div className="flex items-center flex-wrap gap-2 pt-1">
+                {STAMP_REACTIONS.map((stamp) => {
                   const count = chk.reactions.filter(
-                    (r) => r.emoji === emoji
+                    (r) => r.emoji === stamp.label || r.emoji === stamp.key
                   ).length;
                   return (
                     <button
-                      key={emoji}
+                      key={stamp.key}
                       type="button"
-                      onClick={() => sendReaction(chk.id, emoji)}
-                      className="px-2.5 py-1 rounded-full bg-[#FAF5EF] hover:bg-[#FDE2C8] text-xs font-medium border border-[#EFE0D0] cursor-pointer"
+                      onClick={() => sendReaction(chk.id, stamp.label)}
+                      className="paper-press px-2.5 py-1 border border-dashed border-[var(--ink-faint)] hover:border-[var(--accent)] hover:text-[var(--accent)] text-xs font-semibold text-[var(--ink-muted)] cursor-pointer tabular-nums"
                     >
-                      {emoji} {count > 0 ? count : ""}
+                      {stamp.label}
+                      {count > 0 ? ` · ${count}` : ""}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </article>
           );
         })}
       </div>

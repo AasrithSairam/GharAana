@@ -1,11 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Volume2, Sparkles, Tag, Send } from "lucide-react";
 import type { FamilyMember, GharAanaDB } from "@/lib/types";
 import { getLangMeta } from "@/lib/languages";
 import { speakWithSarvam } from "@/lib/audio";
 import { VoiceRecorder } from "./VoiceRecorder";
+import {
+  AlbumBookIcon,
+  BrassTagIcon,
+  HornSpeakIcon,
+  HandUnderline,
+} from "./VintageIcons";
 
 interface KathaVaultTabProps {
   db: GharAanaDB;
@@ -30,7 +35,7 @@ export function KathaVaultTab({
   >([
     {
       role: "assistant",
-      content: `Namaste ${activeMember.name}! ${STORY_PROMPTS[0]} Speak or type your memory, and I'll help turn it into a keepsake story.`,
+      content: `Namaste ${activeMember.name}. ${STORY_PROMPTS[0]} Speak or write a few lines, and we will keep it in the family album.`,
     },
   ]);
   const [draftInput, setDraftInput] = useState("");
@@ -116,7 +121,7 @@ export function KathaVaultTab({
           {
             role: "assistant",
             content:
-              "Saved to Katha Vault! Pick another prompt whenever you want to record a new memory.",
+              "Saved to the family album. Choose another question whenever you want to add a memory.",
           },
         ]);
         await onRefresh();
@@ -127,22 +132,20 @@ export function KathaVaultTab({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Guided Voice Story Interviewer */}
-      <div className="bg-white rounded-3xl p-6 border border-[#EFE0D0] shadow-sm space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
+    <div className="space-y-8">
+      {/* Guided Story Desk */}
+      <section className="bg-[var(--paper-card)] border-2 border-[var(--ink)] p-6 space-y-5">
+        <div className="flex items-start justify-between flex-wrap gap-3 border-b border-[var(--rule)] pb-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B34728] bg-[#FFF3E6] px-3 py-1 rounded-full">
-              <Sparkles className="w-3.5 h-3.5" /> Katha Vault · AI Storyteller
-            </span>
-            <p className="text-xs text-[#7D6B5D] mt-1">
-              Powered by sarvam-105b-conversations · sarvam-105b · sarvam-translate:v1
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+              Katha Vault · Family Story Desk
             </p>
+            <HandUnderline className="w-28 h-2.5 text-[var(--brass)] mt-0.5" />
           </div>
           <select
             value={selectedPrompt}
             onChange={(e) => setSelectedPrompt(e.target.value)}
-            className="text-xs bg-[#FAF5EF] border border-[#E7C9AA] rounded-xl px-3 py-2 font-medium"
+            className="text-xs bg-[var(--paper)] border border-[var(--ink)] px-3 py-2 font-semibold text-[var(--ink)]"
           >
             {STORY_PROMPTS.map((p) => (
               <option key={p} value={p}>
@@ -152,15 +155,15 @@ export function KathaVaultTab({
           </select>
         </div>
 
-        {/* Chat thread */}
-        <div className="space-y-2.5 max-h-60 overflow-y-auto bg-[#FAF5EF] p-4 rounded-2xl border border-[#F2E6D8]">
+        {/* Conversation Ledger */}
+        <div className="space-y-3 max-h-64 overflow-y-auto bg-[var(--paper)] p-4 border border-[var(--rule)]">
           {messages.map((m, idx) => (
             <div
               key={idx}
-              className={`p-3 rounded-2xl text-sm max-w-[85%] ${
+              className={`p-3.5 text-sm max-w-[82%] leading-relaxed ${
                 m.role === "assistant"
-                  ? "bg-white border border-[#EFE0D0] text-[#2B2118]"
-                  : "bg-[#D95D39] text-white ml-auto"
+                  ? "bg-[var(--paper-card)] border-l-2 border-[var(--brass)] text-[var(--ink)]"
+                  : "bg-[var(--ink)] text-[var(--paper-card)] ml-auto"
               }`}
             >
               {m.content}
@@ -169,9 +172,9 @@ export function KathaVaultTab({
         </div>
 
         {/* Voice / Text input */}
-        <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="flex flex-col sm:flex-row gap-3">
           <VoiceRecorder
-            label="Record Answer"
+            label="Speak Your Memory"
             stopLabel="Stop"
             disabled={busy}
             onRecorded={handleVoiceStory}
@@ -181,35 +184,35 @@ export function KathaVaultTab({
               type="text"
               value={draftInput}
               onChange={(e) => setDraftInput(e.target.value)}
-              placeholder="Or type your memory..."
-              className="flex-1 px-4 py-2 rounded-xl border border-[#E7C9AA] text-sm"
+              placeholder="Or jot down a memory..."
+              className="flex-1 px-3.5 py-2 bg-[var(--paper)] border-[1.5px] border-[var(--ink)] text-sm"
             />
             <button
               type="button"
               disabled={busy || !draftInput.trim()}
               onClick={() => void sendTurn(draftInput)}
-              className="px-4 py-2 rounded-xl bg-[#2B2118] text-white text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+              className="paper-press px-4 py-2 bg-[var(--ink)] text-[var(--paper-card)] text-sm font-bold disabled:opacity-45 cursor-pointer"
             >
-              <Send className="w-4 h-4" />
+              Add
             </button>
           </div>
         </div>
 
-        {/* Publish as Keepsake Card */}
-        <div className="pt-2 border-t border-[#F2E6D8] flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+        {/* Bind into Album */}
+        <div className="pt-4 border-t border-dashed border-[var(--rule)] flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Story Title (e.g. Our First Scooter)"
-            className="flex-1 px-3 py-2 rounded-xl border border-[#E7C9AA] text-sm"
+            placeholder="Album Title (e.g. Our First Scooter)"
+            className="flex-1 px-3 py-2 bg-[var(--paper)] border border-[var(--ink)] text-sm"
           />
           <input
             type="text"
             value={yearLabel}
             onChange={(e) => setYearLabel(e.target.value)}
-            placeholder="Year / Occasion"
-            className="sm:w-40 px-3 py-2 rounded-xl border border-[#E7C9AA] text-sm"
+            placeholder="Year or Occasion"
+            className="sm:w-44 px-3 py-2 bg-[var(--paper)] border border-[var(--ink)] text-sm tabular-nums"
           />
           <button
             type="button"
@@ -217,70 +220,88 @@ export function KathaVaultTab({
               busy || messages.filter((m) => m.role === "user").length === 0
             }
             onClick={publishStory}
-            className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+            className="paper-press px-5 py-2 bg-[var(--leaf)] text-[var(--paper-card)] border border-[var(--ink)] text-sm font-bold disabled:opacity-45 cursor-pointer"
           >
-            Publish Keepsake Story
+            Save to Family Album
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* Published Family Stories */}
-      <div className="grid gap-4">
-        {db.stories.map((story) => {
+      {/* Photo-Album Keepsake Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {db.stories.map((story, idx) => {
           const author = db.members.find((m) => m.id === story.authorId);
           const localized =
             story.translations[activeMember.preferredLang] ||
             story.polishedStory;
+          const tiltClass =
+            idx % 2 === 0 ? "album-tilt-left" : "album-tilt-right";
+
           return (
-            <div
+            <article
               key={story.id}
-              className="bg-white rounded-3xl p-6 border border-[#EFE0D0] shadow-sm space-y-3"
+              className={`${tiltClass} bg-[var(--paper-card)] border-2 border-[var(--ink)] p-6 space-y-4 relative`}
             >
-              <div className="flex items-start justify-between gap-3 flex-wrap">
+              {/* Brass corner mount */}
+              <span
+                className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-[var(--brass)]"
+                aria-hidden="true"
+              />
+              <span
+                className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-[var(--brass)]"
+                aria-hidden="true"
+              />
+
+              <div className="flex items-start justify-between gap-3 flex-wrap border-b border-[var(--rule)] pb-3">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#B34728]">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)] tabular-nums">
                     {story.yearLabel} · {author?.name}
-                  </span>
-                  <h3 className="font-display text-xl font-bold text-[#2B2118] flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-[#D95D39]" />
-                    {story.title}
+                  </p>
+                  <h3 className="font-display text-xl font-bold text-[var(--ink)] flex items-center gap-2 mt-1">
+                    <AlbumBookIcon className="w-4 h-4 text-[var(--brass)]" />
+                    <span>{story.title}</span>
                   </h3>
                 </div>
-                <div className="flex items-center gap-2">
-                  {story.nfcTagId && (
-                    <a
-                      href={`/tap?story=${story.nfcTagId}&member=${activeMember.magicToken}`}
-                      className="px-3 py-1.5 rounded-xl bg-[#FAF5EF] border border-[#E7C9AA] text-xs font-semibold text-[#6B4E37] inline-flex items-center gap-1 hover:bg-[#FDE2C8]"
-                    >
-                      <Tag className="w-3.5 h-3.5" />
-                      NFC Photo Link
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSpeakingId(story.id);
-                      void speakWithSarvam(
-                        localized,
-                        activeMember.preferredLang,
-                        () => setSpeakingId(null)
-                      );
-                    }}
-                    className="px-3.5 py-2 rounded-xl bg-[#D95D39] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>
-                      {speakingId === story.id
-                        ? "Playing..."
-                        : `Listen (${getLangMeta(activeMember.preferredLang).name})`}
-                    </span>
-                  </button>
-                </div>
               </div>
-              <p className="text-base leading-relaxed text-[#3B2E22]">
+
+              <p className="text-base leading-relaxed text-[var(--ink)] max-w-[65ch]">
                 {localized}
               </p>
-            </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[var(--rule)]">
+                {story.nfcTagId ? (
+                  <a
+                    href={`/tap?story=${story.nfcTagId}&member=${activeMember.magicToken}`}
+                    className="paper-press px-3 py-1.5 bg-[var(--paper)] border border-[var(--ink)] text-xs font-bold text-[var(--ink)] inline-flex items-center gap-1.5"
+                  >
+                    <BrassTagIcon className="w-3.5 h-3.5 text-[var(--brass)]" />
+                    <span>Photo Frame Link</span>
+                  </a>
+                ) : (
+                  <span />
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpeakingId(story.id);
+                    void speakWithSarvam(
+                      localized,
+                      activeMember.preferredLang,
+                      () => setSpeakingId(null)
+                    );
+                  }}
+                  className="paper-press px-3.5 py-1.5 bg-[var(--accent)] text-[var(--paper-card)] border border-[var(--ink)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <HornSpeakIcon className="w-3.5 h-3.5" />
+                  <span>
+                    {speakingId === story.id
+                      ? "Playing..."
+                      : `Listen (${getLangMeta(activeMember.preferredLang).name})`}
+                  </span>
+                </button>
+              </div>
+            </article>
           );
         })}
       </div>

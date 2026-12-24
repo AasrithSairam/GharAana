@@ -1,11 +1,138 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+:root {
+  --paper: #f3ead8;
+  --paper-card: #faf4e6;
+  --paper-deep: #e6d7bc;
+  --ink: #1f1812;
+  --ink-muted: #5e4f40;
+  --ink-faint: #8c7a65;
+  --accent: #b83227;
+  --accent-hover: #96251b;
+  --brass: #a67c2e;
+  --brass-wash: #ede0c2;
+  --leaf: #2f5d3a;
+  --rule: #cbb999;
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-card: var(--paper-card);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-brass: var(--brass);
+  --color-brass-wash: var(--brass-wash);
+  --color-leaf: var(--leaf);
+  --color-rule: var(--rule);
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Anek Latin", "Anek Devanagari", "Anek Tamil", system-ui, sans-serif;
+}
+
+html,
 body {
-  background-color: #fff9f2;
-  color: #2b2118;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+/* Real SVG paper grain overlay */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Ruled notebook lines for letter cards */
+.ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(166, 124, 46, 0.2) 31px,
+    rgba(166, 124, 46, 0.2) 32px
+  );
+  line-height: 32px;
+}
+
+/* Ticket perforation notches */
+.ticket-stub {
+  position: relative;
+  border: 1.5px dashed var(--brass);
+  background-color: var(--paper-card);
+}
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background-color: var(--paper);
+  border: 1.5px solid var(--brass);
+  border-radius: 9999px;
+  transform: translateY(-50%);
+}
+.ticket-stub::before {
+  left: -8px;
+}
+.ticket-stub::after {
+  right: -8px;
+}
+
+/* Tactile paper motion (short, crisp, eases out) */
+.paper-press {
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.paper-press:hover {
+  transform: translateY(-1px);
+}
+.paper-press:active {
+  transform: translateY(1px);
+}
+
+.album-tilt-left {
+  transform: rotate(-0.7deg);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.album-tilt-left:hover {
+  transform: rotate(0deg);
+}
+
+.album-tilt-right {
+  transform: rotate(0.6deg);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.album-tilt-right:hover {
+  transform: rotate(0deg);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-press,
+  .album-tilt-left,
+  .album-tilt-right {
+    transition: none;
+    transform: none;
+  }
+  .paper-press:hover,
+  .paper-press:active,
+  .album-tilt-left:hover,
+  .album-tilt-right:hover {
+    transform: none;
+  }
 }

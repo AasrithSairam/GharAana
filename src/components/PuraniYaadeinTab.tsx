@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Upload, Volume2, Loader2, Sparkles } from "lucide-react";
 import type { FamilyMember, GharAanaDB, SarvamLangCode } from "@/lib/types";
 import { SUPPORTED_LANGUAGES, getLangMeta } from "@/lib/languages";
 import { speakWithSarvam } from "@/lib/audio";
+import {
+  LetterScanIcon,
+  HornSpeakIcon,
+  HandUnderline,
+} from "./VintageIcons";
 
 interface PuraniYaadeinTabProps {
   db: GharAanaDB;
@@ -52,18 +56,20 @@ export function PuraniYaadeinTab({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Upload Handwritten Letter / Recipe */}
+    <div className="space-y-8">
+      {/* Letter & Recipe Archive Desk */}
       <form
         onSubmit={handleUpload}
-        className="bg-white rounded-3xl p-6 border border-[#EFE0D0] shadow-sm space-y-4"
+        className="bg-[var(--paper-card)] border-2 border-[var(--ink)] p-6 space-y-5"
       >
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B34728] bg-[#FFF3E6] px-3 py-1 rounded-full">
-            <Sparkles className="w-3.5 h-3.5" /> Purani Yaadein · Letter & Recipe Scanner
-          </span>
-          <p className="text-xs text-[#7D6B5D] mt-1">
-            Powered by sarvam-vision-v1 (Doc AI) · sarvam-translate:v1 · bulbul:v4-flash
+        <div className="border-b border-[var(--rule)] pb-3">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            Purani Yaadein · Old Letters & Recipes
+          </p>
+          <HandUnderline className="w-28 h-2.5 text-[var(--brass)] mt-0.5" />
+          <p className="text-sm text-[var(--ink-muted)] mt-2 max-w-[60ch]">
+            Snap a photo of a handwritten letter, wedding card, or Nani&apos;s
+            recipe. We will read it out loud in your language.
           </p>
         </div>
 
@@ -73,14 +79,14 @@ export function PuraniYaadeinTab({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title (e.g. Dadi's 1984 Letter)"
-            className="px-3.5 py-2.5 rounded-xl border border-[#E7C9AA] text-sm"
+            className="px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--ink)] text-sm"
           />
           <select
             value={kind}
             onChange={(e) =>
               setKind(e.target.value as "letter" | "recipe" | "invite")
             }
-            className="px-3.5 py-2.5 rounded-xl border border-[#E7C9AA] text-sm bg-white"
+            className="px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--ink)] text-sm"
           >
             <option value="letter">Handwritten Letter</option>
             <option value="recipe">Family Recipe Card</option>
@@ -89,23 +95,23 @@ export function PuraniYaadeinTab({
           <select
             value={sourceLang}
             onChange={(e) => setSourceLang(e.target.value as SarvamLangCode)}
-            className="px-3.5 py-2.5 rounded-xl border border-[#E7C9AA] text-sm bg-white"
+            className="px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--ink)] text-sm"
           >
             {SUPPORTED_LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
-                Script: {l.name}
+                Written in: {l.name}
               </option>
             ))}
           </select>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-          <label className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border-2 border-dashed border-[#E7C9AA] bg-[#FAF5EF] hover:bg-[#FFF3E6] cursor-pointer text-sm font-medium text-[#6B4E37]">
-            <Upload className="w-4 h-4 text-[#D95D39]" />
+          <label className="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 border-[1.5px] border-dashed border-[var(--brass)] bg-[var(--paper)] hover:bg-[var(--brass-wash)] cursor-pointer text-sm font-semibold text-[var(--ink)]">
+            <LetterScanIcon className="w-4 h-4 text-[var(--accent)]" />
             <span>
               {file
                 ? file.name
-                : "Upload photo or PDF of an old letter / recipe"}
+                : "Choose a photo or PDF of an old letter or recipe"}
             </span>
             <input
               type="file"
@@ -117,38 +123,31 @@ export function PuraniYaadeinTab({
           <button
             type="submit"
             disabled={!file || uploading}
-            className="px-5 py-3 rounded-2xl bg-[#D95D39] hover:bg-[#C14926] text-white font-bold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            className="paper-press px-5 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--paper-card)] border border-[var(--ink)] font-bold text-sm disabled:opacity-45 cursor-pointer"
           >
-            {uploading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Scanning with Sarvam Vision...</span>
-              </>
-            ) : (
-              <span>Extract & Read Aloud</span>
-            )}
+            {uploading ? "Reading the page..." : "Read & Keep"}
           </button>
         </div>
       </form>
 
-      {/* Digitized Artifacts */}
-      <div className="space-y-4">
+      {/* Digitized Family Papers */}
+      <div className="space-y-5">
         {db.artifacts.map((art) => {
           const localized =
             art.translations[activeMember.preferredLang] || art.extractedText;
           return (
-            <div
+            <article
               key={art.id}
-              className="bg-white rounded-3xl p-6 border border-[#EFE0D0] shadow-sm space-y-3"
+              className="bg-[var(--paper-card)] border border-[var(--ink)] border-l-4 border-l-[var(--brass)] p-6 space-y-4"
             >
-              <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div className="flex items-start justify-between gap-3 flex-wrap border-b border-[var(--rule)] pb-3">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#B34728]">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
                     {art.kind}
-                  </span>
-                  <h3 className="font-display text-xl font-bold text-[#2B2118] flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-[#D95D39]" />
-                    {art.title}
+                  </p>
+                  <h3 className="font-display text-xl font-bold text-[var(--ink)] flex items-center gap-2 mt-0.5">
+                    <LetterScanIcon className="w-4 h-4 text-[var(--brass)]" />
+                    <span>{art.title}</span>
                   </h3>
                 </div>
                 <button
@@ -161,20 +160,20 @@ export function PuraniYaadeinTab({
                       () => setSpeakingId(null)
                     );
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[#2B2118] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="paper-press px-3.5 py-2 bg-[var(--ink)] text-[var(--paper-card)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Volume2 className="w-4 h-4" />
+                  <HornSpeakIcon className="w-3.5 h-3.5" />
                   <span>
                     {speakingId === art.id
-                      ? "Reading..."
+                      ? "Reading aloud..."
                       : `Read Aloud (${getLangMeta(activeMember.preferredLang).name})`}
                   </span>
                 </button>
               </div>
-              <p className="text-base leading-relaxed text-[#2B2118] bg-[#FAF5EF] p-4 rounded-2xl border border-[#F2E6D8]">
+              <p className="ruled-paper text-base text-[var(--ink)] max-w-[65ch] pb-1">
                 {localized}
               </p>
-            </div>
+            </article>
           );
         })}
       </div>

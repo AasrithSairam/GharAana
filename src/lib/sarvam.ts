@@ -84,7 +84,7 @@ export async function synthesizeSpeech(
     body: JSON.stringify({
       text: cleanText,
       target_language_code: targetLanguageCode,
-      model: "bulbul:v4-flash",
+      model: "bulbul:v3",
       speaker,
       pace: 0.95,
     }),

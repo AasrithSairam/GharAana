@@ -1,11 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Volume2, Home, BookOpen, Heart, Sparkles } from "lucide-react";
 import type { FamilyMember, GharAanaDB } from "@/lib/types";
-import { getSeniorStrings } from "@/lib/languages";
+import { getSeniorStrings, getLangMeta } from "@/lib/languages";
 import { speakWithSarvam } from "@/lib/audio";
 import { VoiceRecorder } from "./VoiceRecorder";
+import {
+  HornSpeakIcon,
+  DoorArchIcon,
+  AlbumBookIcon,
+  MonogramStamp,
+} from "./VintageIcons";
 
 interface SeniorModeViewProps {
   db: GharAanaDB;
@@ -29,7 +34,8 @@ export function SeniorModeView({
     const lines = db.checkins
       .slice(0, 4)
       .map((c) => {
-        const author = db.members.find((m) => m.id === c.memberId)?.name ?? "Family";
+        const author =
+          db.members.find((m) => m.id === c.memberId)?.name ?? "Family";
         const text = c.translations[member.preferredLang] || c.originalText;
         return `${author}: ${text}`;
       })
@@ -53,7 +59,7 @@ export function SeniorModeView({
       body: form,
     });
     if (res.ok) {
-      setStatusBanner("✓ Sent to family in everyone's language!");
+      setStatusBanner("Your voice note has been shared with the family.");
       await onRefresh();
     }
   }
@@ -66,8 +72,8 @@ export function SeniorModeView({
     });
     setStatusBanner(
       zone === "door"
-        ? "🏠 Family notified: Reached home safe!"
-        : "☕ Family notified: Having chai!"
+        ? "Family notified: You reached home safely."
+        : "Sent your warm blessings to the family."
     );
     await onRefresh();
   }
@@ -75,46 +81,62 @@ export function SeniorModeView({
   const latestStory = db.stories[0];
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-6 space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-3xl p-6 shadow-sm border-2 border-[#F3DFC8] flex items-center justify-between gap-4">
+    <div className="max-w-xl mx-auto px-5 py-8 space-y-7">
+      {/* Masthead */}
+      <header className="border-b-2 border-[var(--ink)] pb-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{member.avatarEmoji}</span>
+          <MonogramStamp name={member.name} active size="lg" />
           <div>
-            <p className="text-sm font-semibold text-[#D95D39] uppercase tracking-wide">
-              Senior Mode · {member.preferredLang}
+            <p className="text-sm font-semibold uppercase tracking-widest text-[var(--accent)]">
+              {getLangMeta(member.preferredLang).nativeName}
             </p>
-            <h1 className="text-2xl font-bold text-[#2B2118]">{member.name}</h1>
-            <p className="text-base text-[#6B5B4D]">{strings.greeting}</p>
+            <h1 className="font-display text-3xl font-bold text-[var(--ink)] leading-tight">
+              {member.name}
+            </h1>
+            <p className="text-lg text-[var(--ink-muted)] mt-0.5">
+              {strings.greeting}
+            </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onExitSeniorMode}
-          className="px-3 py-2 text-xs font-semibold rounded-xl bg-[#FFF3E6] text-[#8C4A27] hover:bg-[#FDE2C8] cursor-pointer"
+          className="paper-press min-h-[44px] px-4 py-2 border-[1.5px] border-[var(--ink)] bg-[var(--paper-card)] text-sm font-bold text-[var(--ink)] cursor-pointer"
         >
           Full View
         </button>
-      </div>
+      </header>
+
+      {/* Today's Prompt in Large Type */}
+      <section className="bg-[var(--paper-card)] border-l-4 border-[var(--accent)] border-y border-r border-[var(--rule)] p-5">
+        <p className="text-xs font-bold uppercase tracking-widest text-[var(--ink-muted)] mb-1">
+          {strings.todaysQuestion}
+        </p>
+        <p className="font-display text-[32px] leading-[1.2] font-bold text-[var(--ink)]">
+          {db.dailyPrompt}
+        </p>
+      </section>
 
       {statusBanner && (
-        <div className="bg-emerald-50 border-2 border-emerald-200 text-emerald-900 rounded-2xl p-4 text-lg font-semibold text-center">
+        <div
+          role="status"
+          className="border-2 border-[var(--leaf)] bg-[var(--paper-card)] text-[var(--leaf)] p-4 text-lg font-bold text-center"
+        >
           {statusBanner}
         </div>
       )}
 
-      {/* Primary Big Buttons: Listen & Speak */}
+      {/* Primary Two Actions: Listen & Speak */}
       <div className="space-y-4">
         <button
           type="button"
           onClick={listenToAllUpdates}
-          className="w-full py-6 px-6 rounded-3xl bg-[#2B2118] hover:bg-[#3F3124] text-white font-bold text-2xl shadow-lg flex items-center justify-center gap-4 cursor-pointer transition-all"
+          className="paper-press w-full min-h-[68px] py-5 px-6 border-2 border-[var(--ink)] bg-[var(--ink)] text-[var(--paper-card)] font-display font-bold text-2xl flex items-center justify-center gap-4 cursor-pointer"
+          style={{ borderRadius: "3px" }}
         >
-          <Volume2
-            className={`w-8 h-8 ${speakingId === "all" ? "animate-bounce text-[#F7B267]" : ""}`}
-          />
+          <HornSpeakIcon className="w-7 h-7" />
           <span>
-            {speakingId === "all" ? "Speaking..." : strings.tapToListen}
+            {speakingId === "all" ? "Speaking now..." : strings.tapToListen}
           </span>
         </button>
 
@@ -127,30 +149,29 @@ export function SeniorModeView({
         />
       </div>
 
-      {/* Quick 1-Tap Rituals */}
-      <div className="grid grid-cols-2 gap-4">
+      {/* Quick 1-Tap Notes */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
           type="button"
           onClick={() => sendQuickPulse("door")}
-          className="py-5 px-4 rounded-2xl bg-white border-2 border-[#EED6BE] hover:border-[#D95D39] font-bold text-lg text-[#2B2118] flex flex-col items-center gap-2 cursor-pointer"
+          className="paper-press min-h-[60px] py-4 px-5 border-[1.5px] border-[var(--ink)] bg-[var(--paper-card)] hover:bg-[var(--brass-wash)] font-bold text-lg text-[var(--ink)] flex items-center justify-center gap-3 cursor-pointer"
         >
-          <Home className="w-7 h-7 text-[#D95D39]" />
+          <DoorArchIcon className="w-6 h-6 text-[var(--accent)]" />
           <span>{strings.reachedHome}</span>
         </button>
         <button
           type="button"
           onClick={() => sendQuickPulse("tea")}
-          className="py-5 px-4 rounded-2xl bg-white border-2 border-[#EED6BE] hover:border-[#D95D39] font-bold text-lg text-[#2B2118] flex flex-col items-center gap-2 cursor-pointer"
+          className="paper-press min-h-[60px] py-4 px-5 border-[1.5px] border-[var(--ink)] bg-[var(--paper-card)] hover:bg-[var(--brass-wash)] font-bold text-lg text-[var(--ink)] flex items-center justify-center gap-3 cursor-pointer"
         >
-          <Heart className="w-7 h-7 text-[#D95D39]" />
-          <span>{strings.blessings} 🙏🏽</span>
+          <HornSpeakIcon className="w-6 h-6 text-[var(--accent)]" />
+          <span>{strings.blessings}</span>
         </button>
       </div>
 
-      {/* Today's Updates in Elder's Language */}
-      <div className="space-y-3">
-        <h2 className="text-xl font-bold text-[#2B2118] flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-[#D95D39]" />
+      {/* Family Updates */}
+      <section className="space-y-4 pt-2">
+        <h2 className="font-display text-2xl font-bold text-[var(--ink)] border-b border-[var(--rule)] pb-2">
           {strings.familyUpdates}
         </h2>
         {db.checkins.slice(0, 4).map((chk) => {
@@ -158,14 +179,16 @@ export function SeniorModeView({
           const localized =
             chk.translations[member.preferredLang] || chk.originalText;
           return (
-            <div
+            <article
               key={chk.id}
-              className="bg-white rounded-2xl p-5 border-2 border-[#F3DFC8] space-y-3"
+              className="bg-[var(--paper-card)] border-[1.5px] border-[var(--ink)] p-5 space-y-3"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{author?.avatarEmoji ?? "👤"}</span>
-                  <span className="text-lg font-bold">{author?.name}</span>
+                  <MonogramStamp name={author?.name ?? "FM"} size="md" />
+                  <span className="text-xl font-bold text-[var(--ink)]">
+                    {author?.name}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -175,26 +198,26 @@ export function SeniorModeView({
                       setSpeakingId(null)
                     );
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#FFF3E6] text-[#D95D39] font-bold text-base flex items-center gap-2 cursor-pointer"
+                  className="paper-press min-h-[44px] px-4 py-2 border-[1.5px] border-[var(--ink)] bg-[var(--brass-wash)] text-[var(--ink)] font-bold text-base inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Volume2 className="w-5 h-5" />
-                  <span>{speakingId === chk.id ? "..." : "🔊"}</span>
+                  <HornSpeakIcon className="w-5 h-5" />
+                  <span>{speakingId === chk.id ? "Playing" : "Listen"}</span>
                 </button>
               </div>
-              <p className="text-xl leading-relaxed text-[#2B2118]">
+              <p className="text-xl leading-relaxed text-[var(--ink)]">
                 {localized}
               </p>
-            </div>
+            </article>
           );
         })}
-      </div>
+      </section>
 
-      {/* Latest Story Card */}
+      {/* Latest Family Story */}
       {latestStory && (
-        <div className="bg-[#FFF3E6] rounded-3xl p-6 border-2 border-[#F0CFA9] space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[#B34728] font-bold text-lg">
-              <BookOpen className="w-6 h-6" />
+        <section className="bg-[var(--paper-deep)] border-2 border-[var(--ink)] p-6 space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2 text-[var(--accent)] font-bold text-xl">
+              <AlbumBookIcon className="w-6 h-6" />
               <span>{latestStory.title}</span>
             </div>
             <button
@@ -208,17 +231,17 @@ export function SeniorModeView({
                   setSpeakingId(null)
                 );
               }}
-              className="px-4 py-2 rounded-xl bg-[#D95D39] text-white font-bold flex items-center gap-2 cursor-pointer"
+              className="paper-press min-h-[44px] px-4 py-2 bg-[var(--accent)] text-[var(--paper-card)] border-[1.5px] border-[var(--ink)] font-bold text-base inline-flex items-center gap-2 cursor-pointer"
             >
-              <Volume2 className="w-5 h-5" />
+              <HornSpeakIcon className="w-5 h-5" />
               <span>{strings.hearStory}</span>
             </button>
           </div>
-          <p className="text-lg leading-relaxed text-[#3B2E22]">
+          <p className="text-lg leading-relaxed text-[var(--ink)]">
             {latestStory.translations[member.preferredLang] ||
               latestStory.polishedStory}
           </p>
-        </div>
+        </section>
       )}
     </div>
   );
