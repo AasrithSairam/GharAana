@@ -245,3 +245,49 @@ export function MonogramStamp({
     </span>
   );
 }
+
+/** 5 hand-drawn ink bars that dance gently while voice plays or records */
+export function InkWaveform({ active }: { active: boolean }) {
+  const heights = ["h-3", "h-4", "h-2.5", "h-4", "h-3"];
+  return (
+    <span
+      className="inline-flex items-end gap-[2px] h-4"
+      aria-hidden="true"
+    >
+      {heights.map((h, i) => (
+        <span
+          key={i}
+          className={`w-[2px] bg-current ${h} ${active ? "ink-bar" : "opacity-60"}`}
+          style={active ? { animationDelay: `${i * 90}ms` } : undefined}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** Perforated postage-stamp SVG motif for postcards */
+export function PostageStamp({
+  label = "GHAR",
+  className = "w-14 h-16",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`${className} border-[1.5px] border-dashed border-[var(--brass)] bg-[var(--paper)] flex flex-col items-center justify-center p-1 select-none`}
+      style={{ transform: "rotate(2deg)" }}
+      aria-hidden="true"
+    >
+      <div className="w-full h-full border border-[var(--rule)] flex flex-col items-center justify-center gap-0.5">
+        <span className="text-[9px] font-bold tracking-[0.18em] text-[var(--accent)]">
+          {label}
+        </span>
+        <span className="w-5 h-[1px] bg-[var(--brass)]" />
+        <span className="text-[8px] font-semibold text-[var(--ink-faint)] tabular-nums">
+          2026
+        </span>
+      </div>
+    </div>
+  );
+}

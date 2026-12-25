@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readDB, writeDB } from "@/lib/store";
-import { transcribeAudio, translateText } from "@/lib/sarvam";
+import {
+  classifyCheckInWithPrism,
+  transcribeAudio,
+  translateText,
+} from "@/lib/sarvam";
 import type { DailyCheckIn, SarvamLangCode } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -67,14 +71,15 @@ export async function POST(req: NextRequest) {
       [detectedLang]: text,
     };
 
-    await Promise.all(
-      uniqueLangs.map(async (lang) => {
+    const [prism] = await Promise.all([
+      classifyCheckInWithPrism(text),
+      ...uniqueLangs.map(async (lang) => {
         if (lang === detectedLang) return;
         const tr = await translateText(text, detectedLang, lang, "mayura:v1");
         translations[lang] = tr.translatedText;
         if (tr.live) usedLive = true;
-      })
-    );
+      }),
+    ]);
 
     const newCheckIn: DailyCheckIn = {
       id: `chk-${Date.now()}`,
@@ -83,6 +88,7 @@ export async function POST(req: NextRequest) {
       originalText: text,
       detectedLang,
       translations,
+      moodSignal: prism.signal,
       reactions: [],
       createdAt: new Date().toISOString(),
     };

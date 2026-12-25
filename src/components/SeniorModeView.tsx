@@ -113,7 +113,7 @@ export function SeniorModeView({
           {strings.todaysQuestion}
         </p>
         <p className="font-display text-[32px] leading-[1.2] font-bold text-[var(--ink)]">
-          {db.dailyPrompt}
+          {strings.localizedDailyPrompt}
         </p>
       </section>
 

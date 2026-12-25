@@ -69,7 +69,7 @@ export function NfcPulseTab({ db, activeMember, onRefresh }: NfcPulseTabProps) {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="page-enter space-y-8">
       {/* Ticket-Stub NFC Stickers */}
       <section className="space-y-4">
         <div className="border-b border-[var(--rule)] pb-3">

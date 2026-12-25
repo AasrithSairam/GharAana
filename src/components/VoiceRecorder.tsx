@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MicStrokeIcon, StopStrokeIcon } from "./VintageIcons";
+import { MicStrokeIcon, StopStrokeIcon, InkWaveform } from "./VintageIcons";
 
 interface VoiceRecorderProps {
   label: string;
@@ -82,7 +82,10 @@ export function VoiceRecorder({
           style={{ borderRadius: "3px" }}
         >
           {recording ? (
-            <StopStrokeIcon className="w-7 h-7" />
+            <>
+              <StopStrokeIcon className="w-7 h-7" />
+              <InkWaveform active />
+            </>
           ) : (
             <MicStrokeIcon className="w-7 h-7" />
           )}
@@ -120,7 +123,10 @@ export function VoiceRecorder({
         style={{ borderRadius: "2px" }}
       >
         {recording ? (
-          <StopStrokeIcon className="w-4 h-4" />
+          <>
+            <StopStrokeIcon className="w-4 h-4" />
+            <InkWaveform active />
+          </>
         ) : (
           <MicStrokeIcon className="w-4 h-4" />
         )}

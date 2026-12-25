@@ -34,6 +34,7 @@ export interface SeniorStrings {
   listening: string;
   stopRecording: string;
   todaysQuestion: string;
+  localizedDailyPrompt: string;
   familyUpdates: string;
   hearStory: string;
   tellStory: string;
@@ -49,6 +50,7 @@ const SENIOR_UI: Partial<Record<SarvamLangCode, SeniorStrings>> = {
     listening: "सुन रहे हैं... बोलिए",
     stopRecording: "रोकें और भेजें",
     todaysQuestion: "आज का सवाल",
+    localizedDailyPrompt: "आज आपको किस बात से खुशी मिली, या आज खाने में क्या बनाया?",
     familyUpdates: "आज घर का हाल",
     hearStory: "कहानी सुनें",
     tellStory: "नई कहानी सुनाएं",
@@ -62,6 +64,7 @@ const SENIOR_UI: Partial<Record<SarvamLangCode, SeniorStrings>> = {
     listening: "கேட்கிறோம்... பேசுங்கள்",
     stopRecording: "நிறுத்தி அனுப்பு",
     todaysQuestion: "இன்றைய கேள்வி",
+    localizedDailyPrompt: "இன்று உங்களை சிரிக்க வைத்தது எது, அல்லது இன்று என்ன சமைத்தீர்கள்?",
     familyUpdates: "இன்றைய குடும்ப நிலவரம்",
     hearStory: "கதையைக் கேளுங்கள்",
     tellStory: "புதிய கதை சொல்லுங்கள்",
@@ -75,6 +78,7 @@ const SENIOR_UI: Partial<Record<SarvamLangCode, SeniorStrings>> = {
     listening: "ऐकत आहोत... बोला",
     stopRecording: "थांबवा आणि पाठवा",
     todaysQuestion: "आजचा प्रश्न",
+    localizedDailyPrompt: "आज तुम्हाला कशामुळे आनंद झाला, किंवा आज जेवणात काय केले?",
     familyUpdates: "आज घरातील हालचाल",
     hearStory: "गोष्ट ऐका",
     tellStory: "नवीन गोष्ट सांगा",
@@ -88,6 +92,7 @@ const SENIOR_UI: Partial<Record<SarvamLangCode, SeniorStrings>> = {
     listening: "Listening... speak now",
     stopRecording: "Stop & Send",
     todaysQuestion: "Today's Question",
+    localizedDailyPrompt: "What made you smile today, or what did you eat?",
     familyUpdates: "Family Check-Ins Today",
     hearStory: "Hear Story",
     tellStory: "Tell a Story",

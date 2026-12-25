@@ -8,6 +8,7 @@ import {
   LetterScanIcon,
   HornSpeakIcon,
   HandUnderline,
+  InkWaveform,
 } from "./VintageIcons";
 
 interface PuraniYaadeinTabProps {
@@ -56,7 +57,7 @@ export function PuraniYaadeinTab({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="page-enter space-y-8">
       {/* Letter & Recipe Archive Desk */}
       <form
         onSubmit={handleUpload}
@@ -160,9 +161,13 @@ export function PuraniYaadeinTab({
                       () => setSpeakingId(null)
                     );
                   }}
-                  className="paper-press px-3.5 py-2 bg-[var(--ink)] text-[var(--paper-card)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="paper-press stamp-thump px-3.5 py-2 bg-[var(--ink)] text-[var(--paper-card)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <HornSpeakIcon className="w-3.5 h-3.5" />
+                  {speakingId === art.id ? (
+                    <InkWaveform active />
+                  ) : (
+                    <HornSpeakIcon className="w-3.5 h-3.5" />
+                  )}
                   <span>
                     {speakingId === art.id
                       ? "Reading aloud..."

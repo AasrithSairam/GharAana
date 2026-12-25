@@ -31,6 +31,12 @@ export interface CheckInReaction {
   emoji: string;
 }
 
+export type MoodSignal =
+  | "celebration"
+  | "routine"
+  | "missing_family"
+  | "health";
+
 export interface DailyCheckIn {
   id: string;
   prompt: string;
@@ -38,6 +44,7 @@ export interface DailyCheckIn {
   originalText: string;
   detectedLang: SarvamLangCode;
   translations: Partial<Record<SarvamLangCode, string>>;
+  moodSignal?: MoodSignal;
   reactions: CheckInReaction[];
   createdAt: string;
 }
@@ -51,6 +58,7 @@ export interface KathaStory {
   polishedStory: string;
   translations: Partial<Record<SarvamLangCode, string>>;
   yearLabel: string;
+  photoDataUrl?: string;
   nfcTagId?: string;
   createdAt: string;
 }

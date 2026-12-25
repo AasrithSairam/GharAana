@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
       transcript?: string;
       title?: string;
       yearLabel?: string;
+      photoDataUrl?: string;
       nfcTagId?: string;
     };
 
@@ -106,6 +107,7 @@ export async function POST(req: NextRequest) {
       polishedStory: polishedEnglish,
       translations,
       yearLabel: body.yearLabel?.trim() || "Family Keepsake",
+      photoDataUrl: body.photoDataUrl,
       nfcTagId: body.nfcTagId?.trim() || `story-${Date.now()}`,
       createdAt: new Date().toISOString(),
     };

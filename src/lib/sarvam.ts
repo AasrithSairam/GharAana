@@ -1,4 +1,4 @@
-import type { SarvamLangCode } from "./types";
+import type { MoodSignal, SarvamLangCode } from "./types";
 
 const SARVAM_BASE_URL = "https://api.sarvam.ai";
 
@@ -254,4 +254,94 @@ export async function parseDocumentWithVision(
   }
 
   throw new Error("Sarvam Vision job timed out");
+}
+
+/**
+ * Fast family-mood classification using Sarvam Prism (POST /v2/systemone).
+ * Helps GharAana gently nudge relatives when an elder sounds lonely or unwell.
+ */
+export async function classifyCheckInWithPrism(
+  text: string
+): Promise<{ signal: MoodSignal; live: boolean }> {
+  const lower = text.toLowerCase();
+  const heuristic = (): MoodSignal => {
+    if (
+      lower.includes("miss") ||
+      lower.includes("alone") ||
+      lower.includes("याद") ||
+      lower.includes("अकेला") ||
+      lower.includes("call") ||
+      lower.includes("मिஸ்")
+    ) {
+      return "missing_family";
+    }
+    if (
+      lower.includes("pain") ||
+      lower.includes("doctor") ||
+      lower.includes("fever") ||
+      lower.includes("दवा") ||
+      lower.includes("तबीयत")
+    ) {
+      return "health";
+    }
+    if (
+      lower.includes("halwa") ||
+      lower.includes("smile") ||
+      lower.includes("happy") ||
+      lower.includes("अच्छा") ||
+      lower.includes("मजा")
+    ) {
+      return "celebration";
+    }
+    return "routine";
+  };
+
+  if (!hasSarvamKey()) {
+    return { signal: heuristic(), live: false };
+  }
+
+  try {
+    const res = await fetch(`${SARVAM_BASE_URL}/v2/systemone`, {
+      method: "POST",
+      headers: getHeaders(true),
+      body: JSON.stringify({
+        model: "sarvam-prism",
+        state: text.slice(0, 800),
+        questions: {
+          mood: {
+            type: "choice",
+            instructions:
+              "Classify the emotional intent of this family check-in message.",
+            criteria: {
+              celebration: "Sharing joy, good food, or a happy moment",
+              routine: "Normal everyday update or arrival notice",
+              missing_family:
+                "Missing relatives, feeling lonely, or hoping someone calls",
+              health: "Mentioning feeling unwell, tired, or needing care",
+            },
+          },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      return { signal: heuristic(), live: false };
+    }
+
+    const data = (await res.json()) as {
+      answers?: { mood?: { choice?: MoodSignal } };
+    };
+    const choice = data.answers?.mood?.choice;
+    if (
+      choice === "celebration" ||
+      choice === "routine" ||
+      choice === "missing_family" ||
+      choice === "health"
+    ) {
+      return { signal: choice, live: true };
+    }
+    return { signal: heuristic(), live: false };
+  } catch {
+    return { signal: heuristic(), live: false };
+  }
 }
