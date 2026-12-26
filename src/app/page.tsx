@@ -1,16 +1,16 @@
 import { Suspense } from "react";
-import { FamilyDashboard } from "@/components/FamilyDashboard";
+import { FamilyHome } from "@/components/FamilyHome";
 
 export default function Home() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-[#8C7A6B]">
-          Loading GharAana...
+        <div className="min-h-screen flex items-center justify-center font-display text-lg text-[var(--ink-muted)]">
+          Opening GharAana...
         </div>
       }
     >
-      <FamilyDashboard />
+      <FamilyHome />
     </Suspense>
   );
 }

@@ -12,15 +12,17 @@ Built for the **Sarvam AI Year-End Hackathon** · **Track: Call Family More (Res
 
 ## Preview
 
-| **Aaj Ka Haal (Daily Family Ledger)** | **Katha Vault (Guided Story Album)** |
+| **Home (4-Room Family Ledger)** | **Aaj Ka Haal (Daily Check-Ins)** |
 | :---: | :---: |
-| ![Aaj Ka Haal](docs/screenshots/aaj-ka-haal.png) | ![Katha Vault](docs/screenshots/katha-vault.png) |
+| ![Home](docs/screenshots/home.png) | ![Aaj Ka Haal](docs/screenshots/aaj-ka-haal.png) |
 
 <details>
-<summary>📱 <strong>Grandparent Senior Mode (Mobile · Hindi)</strong></summary>
+<summary>📖 <strong>Katha Vault & 📱 Grandparent Senior Mode</strong></summary>
 <br />
 <p align="center">
-  <img src="docs/screenshots/senior-mode.png" alt="Senior Mode for Kamla Dadi" width="340" />
+  <img src="docs/screenshots/katha-vault.png" alt="Katha Vault" width="600" />
+  <br /><br />
+  <img src="docs/screenshots/senior-mode.png" alt="Senior Mode for Kamla Dadi" width="320" />
 </p>
 </details>
 
@@ -39,13 +41,13 @@ Built for the **Sarvam AI Year-End Hackathon** · **Track: Call Family More (Res
 
 ## Modules & Sarvam AI Stack
 
-| Module | What It Does | Sarvam AI Models |
-| :--- | :--- | :--- |
-| **Senior Mode & Family Links** | Zero-login browser links (`/?member=dadi-jaipur`) with oversized, localized **Listen** & **Speak** controls. | `bulbul:v3` |
-| **Aaj Ka Haal** | Daily voice check-ins transcribed, translated for every relative, and analyzed for gentle *"Call Today"* care nudges. | `saaras:v4`, `mayura:v1`, `bulbul:v3`, `sarvam-prism` |
-| **Katha Vault** | Patient AI interviewer that chats with elders and binds spoken memories + photos into bilingual keepsake cards. | `sarvam-105b-conversations`, `sarvam-105b`, `saaras:v4`, `sarvam-translate:v1` |
-| **Purani Yaadein** | Upload a photo or PDF of an old handwritten Indic letter or recipe card to extract, translate, and read aloud. | `sarvam-vision-v1`, `sarvam-translate:v1`, `bulbul:v3` |
-| **Ghar Ka Pulse & NFC Tags** | Physical NFC stickers for **Front Door** (safe arrival + voice briefing), **Fridge** (Senior Mode), and **Talking Photo Frames**. | `bulbul:v3`, `saaras:v4`, `mayura:v1` |
+| Module | Route | What It Does | Sarvam AI Models |
+| :--- | :--- | :--- | :--- |
+| **Senior Mode & Family Links** | `/?member=dadi-jaipur` | Zero-login browser links with oversized, localized **Listen** & **Speak** controls. | `bulbul:v3` |
+| **Aaj Ka Haal** | `/aaj-ka-haal` | Daily voice check-ins transcribed, translated for every relative, and analyzed for gentle *"Call Today"* care nudges. | `saaras:v4`, `mayura:v1`, `bulbul:v3`, `sarvam-prism` |
+| **Katha Vault** | `/katha-vault` | Patient AI interviewer that chats with elders and binds spoken memories + photos into bilingual keepsake cards. | `sarvam-105b-conversations`, `sarvam-105b`, `saaras:v4`, `sarvam-translate:v1` |
+| **Purani Yaadein** | `/purani-yaadein` | Upload a photo or PDF of an old handwritten Indic letter or recipe card to extract, translate, and read aloud. | `sarvam-vision-v1`, `sarvam-translate:v1`, `bulbul:v3` |
+| **Ghar Ka Pulse & NFC Tags** | `/nfc-pulse` & `/tap` | Physical NFC stickers for **Front Door** (safe arrival + voice briefing), **Fridge** (Senior Mode), and **Talking Photo Frames**. | `bulbul:v3`, `saaras:v4`, `mayura:v1` |
 
 ---
 
