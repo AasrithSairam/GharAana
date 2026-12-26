@@ -44,7 +44,7 @@ Built for the **Sarvam AI Year-End Hackathon** · **Track: Call Family More (Res
 | Module | Route | What It Does | Sarvam AI Models |
 | :--- | :--- | :--- | :--- |
 | **Senior Mode & Family Links** | `/?member=dadi-jaipur` | Zero-login browser links with oversized, localized **Listen** & **Speak** controls. | `bulbul:v3` |
-| **Aaj Ka Haal** | `/aaj-ka-haal` | Daily voice check-ins transcribed, translated for every relative, and analyzed for gentle *"Call Today"* care nudges. | `saaras:v4`, `mayura:v1`, `bulbul:v3`, `sarvam-prism` |
+| **Aaj Ka Haal** | `/aaj-ka-haal` | Custom daily prompts + voice check-ins transcribed, translated for every relative, and analyzed for gentle *"Call Today"* care nudges. | `saaras:v4`, `mayura:v1`, `bulbul:v3`, `sarvam-prism` |
 | **Katha Vault** | `/katha-vault` | Patient AI interviewer that chats with elders and binds spoken memories + photos into bilingual keepsake cards. | `sarvam-105b-conversations`, `sarvam-105b`, `saaras:v4`, `sarvam-translate:v1` |
 | **Purani Yaadein** | `/purani-yaadein` | Upload a photo or PDF of an old handwritten Indic letter or recipe card to extract, translate, and read aloud. | `sarvam-vision-v1`, `sarvam-translate:v1`, `bulbul:v3` |
 | **Ghar Ka Pulse & NFC Tags** | `/nfc-pulse` & `/tap` | Physical NFC stickers for **Front Door** (safe arrival + voice briefing), **Fridge** (Senior Mode), and **Talking Photo Frames**. | `bulbul:v3`, `saaras:v4`, `mayura:v1` |
