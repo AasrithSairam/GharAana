@@ -91,15 +91,31 @@ body {
 
 /* Tactile paper motion (short, crisp, eases out) */
 .paper-press {
-  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 140ms ease,
-    border-color 140ms ease;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .paper-press:hover {
-  transform: translateY(-1px);
+  transform: translate(-1px, -2px);
 }
 .paper-press:active {
-  transform: translateY(1px);
+  transform: translate(1px, 1px);
+}
+
+.block-card {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 180ms ease;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.block-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.block-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .album-tilt-left {
@@ -168,19 +184,37 @@ body {
   animation: inkBar 520ms ease-in-out infinite;
 }
 
+@keyframes toranSway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+.toran-sway {
+  animation: toranSway 4.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .paper-press,
+  .block-card,
   .album-tilt-left,
   .album-tilt-right,
   .page-enter,
   .stamp-thump,
-  .ink-bar {
+  .ink-bar,
+  .toran-sway {
     transition: none;
     animation: none;
     transform: none;
   }
   .paper-press:hover,
   .paper-press:active,
+  .block-card:hover,
+  .block-card:active,
   .album-tilt-left:hover,
   .album-tilt-right:hover {
     transform: none;

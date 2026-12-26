@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { FamilyMember, GharAanaDB } from "@/lib/types";
 import { getLangMeta } from "@/lib/languages";
-import { GharAanaSeal, HandArrow } from "./VintageIcons";
+import { GharAanaSeal, HandArrow, ToranGarland } from "./VintageIcons";
 
 interface PageShellProps {
   db: GharAanaDB;
@@ -27,7 +27,7 @@ export function PageShell({
   return (
     <div className="max-w-4xl mx-auto px-5 sm:px-8 py-6 sm:py-9 min-h-screen flex flex-col">
       {/* Minimal Masthead */}
-      <header className="border-b-2 border-[var(--ink)] pb-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <header className="border-b-2 border-[var(--ink)] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           {backHref ? (
             <Link
@@ -76,6 +76,8 @@ export function PageShell({
           </button>
         </div>
       </header>
+
+      <ToranGarland />
 
       <main className="flex-1">{children}</main>
     </div>

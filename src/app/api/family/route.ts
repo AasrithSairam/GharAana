@@ -55,3 +55,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = (await req.json()) as { dailyPrompt?: string };
+    if (!body.dailyPrompt?.trim()) {
+      return NextResponse.json(
+        { error: "Prompt is required" },
+        { status: 400 }
+      );
+    }
+    const db = readDB();
+    db.dailyPrompt = body.dailyPrompt.trim();
+    writeDB(db);
+    return NextResponse.json({ dailyPrompt: db.dailyPrompt });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Could not update prompt";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

@@ -291,3 +291,98 @@ export function PostageStamp({
     </div>
   );
 }
+
+/** Traditional Indian mango-leaf & marigold Toran garland for the masthead */
+export function ToranGarland() {
+  const units = Array.from({ length: 12 });
+  return (
+    <div
+      className="w-full overflow-hidden select-none pointer-events-none -mt-1 mb-5"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 960 36"
+        preserveAspectRatio="none"
+        className="w-full h-7 sm:h-8"
+        fill="none"
+      >
+        {units.map((_, i) => {
+          const x = i * 80;
+          return (
+            <g key={i} transform={`translate(${x}, 0)`}>
+              {/* Scalloped brass thread */}
+              <path
+                d="M0 2 Q40 16 80 2"
+                stroke="var(--brass)"
+                strokeWidth="1.4"
+              />
+              {/* Mango leaf left */}
+              <path
+                d="M22 8 C18 16, 20 24, 24 28 C28 24, 28 16, 22 8 Z"
+                fill="var(--leaf)"
+                fillOpacity="0.82"
+                stroke="var(--ink)"
+                strokeWidth="1"
+              />
+              {/* Marigold blossom center */}
+              <g className="toran-sway" style={{ transformOrigin: "40px 10px" }}>
+                <circle
+                  cx="40"
+                  cy="17"
+                  r="6"
+                  fill="var(--brass-wash)"
+                  stroke="var(--accent)"
+                  strokeWidth="1.4"
+                />
+                <circle cx="40" cy="17" r="2.3" fill="var(--accent)" />
+              </g>
+              {/* Mango leaf right */}
+              <path
+                d="M58 8 C54 16, 56 24, 60 28 C64 24, 64 16, 58 8 Z"
+                fill="var(--leaf)"
+                fillOpacity="0.82"
+                stroke="var(--ink)"
+                strokeWidth="1"
+              />
+              {/* Tiny brass bell / bead between scallops */}
+              <circle cx="80" cy="5" r="2.2" fill="var(--brass)" />
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/** Traditional Lotus (Kamal) letterpress divider */
+export function LotusDivider({ className = "w-full my-2" }: { className?: string }) {
+  return (
+    <div
+      className={`flex items-center justify-center gap-3 text-[var(--brass)] ${className}`}
+      aria-hidden="true"
+    >
+      <span className="h-[1px] flex-1 bg-[var(--rule)]" />
+      <svg viewBox="0 0 36 22" className="w-8 h-5" fill="none">
+        <path
+          d="M18 3C15 8 15 14 18 18C21 14 21 8 18 3Z"
+          fill="var(--accent)"
+          fillOpacity="0.2"
+          stroke="var(--accent)"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M18 18C12 16 9 11 10 6C13 8 16 12 18 18Z"
+          stroke="var(--brass)"
+          strokeWidth="1.3"
+        />
+        <path
+          d="M18 18C24 16 27 11 26 6C23 8 20 12 18 18Z"
+          stroke="var(--brass)"
+          strokeWidth="1.3"
+        />
+        <path d="M8 19h20" stroke="var(--ink-faint)" strokeWidth="1.2" />
+      </svg>
+      <span className="h-[1px] flex-1 bg-[var(--rule)]" />
+    </div>
+  );
+}

@@ -30,6 +30,8 @@ export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
   const [textInput, setTextInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [editingPrompt, setEditingPrompt] = useState(false);
+  const [promptDraft, setPromptDraft] = useState(db.dailyPrompt);
 
   async function handleVoice(blob: Blob) {
     const form = new FormData();
@@ -79,6 +81,20 @@ export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
     await onRefresh();
   }
 
+  async function savePrompt(e: React.FormEvent) {
+    e.preventDefault();
+    if (!promptDraft.trim()) return;
+    const res = await fetch("/api/family", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dailyPrompt: promptDraft.trim() }),
+    });
+    if (res.ok) {
+      setEditingPrompt(false);
+      await onRefresh();
+    }
+  }
+
   const activeLangMeta = getLangMeta(activeMember.preferredLang);
 
   // Sarvam Prism gentle care nudge if any recent check-in signals missing family or health
@@ -113,17 +129,46 @@ export function CheckInTab({ db, activeMember, onRefresh }: CheckInTabProps) {
       <section className="bg-[var(--paper-card)] border-y-2 border-[var(--ink)] sm:border-2 p-5 sm:p-8 relative">
         <div className="flex items-start justify-between gap-4 mb-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-              Aaj Ka Haal · Daily Postcard
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
+                Aaj Ka Haal · Daily Postcard
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setPromptDraft(db.dailyPrompt);
+                  setEditingPrompt((v) => !v);
+                }}
+                className="text-[11px] font-bold text-[var(--ink-muted)] hover:text-[var(--accent)] underline cursor-pointer"
+              >
+                {editingPrompt ? "Cancel" : "Change question"}
+              </button>
+            </div>
             <HandUnderline className="w-28 h-2.5 text-[var(--brass)] mt-1" />
           </div>
           <PostageStamp label="POST" className="hidden sm:flex w-12 h-14" />
         </div>
 
-        <h2 className="font-display text-2xl sm:text-4xl font-bold text-[var(--ink)] leading-[1.15] max-w-[28ch] mb-6">
-          {db.dailyPrompt}
-        </h2>
+        {editingPrompt ? (
+          <form onSubmit={savePrompt} className="flex gap-2 mb-6">
+            <input
+              type="text"
+              value={promptDraft}
+              onChange={(e) => setPromptDraft(e.target.value)}
+              className="flex-1 px-3 py-2 bg-[var(--paper)] border-[1.5px] border-[var(--ink)] text-base font-display"
+            />
+            <button
+              type="submit"
+              className="paper-press px-4 py-2 bg-[var(--ink)] text-[var(--paper-card)] text-xs font-bold cursor-pointer"
+            >
+              Save Question
+            </button>
+          </form>
+        ) : (
+          <h2 className="font-display text-2xl sm:text-4xl font-bold text-[var(--ink)] leading-[1.15] max-w-[28ch] mb-6">
+            {db.dailyPrompt}
+          </h2>
+        )}
 
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <VoiceRecorder
